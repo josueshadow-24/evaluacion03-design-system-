@@ -36,7 +36,7 @@ Sistema de diseño atómico accesible para aplicaciones móviles de salud (**Sal
 | **Tamaños de texto** | `13 · 14 · 15 · 17 · 18 · 22 · 26 · 30 px` | 8 | Escala modular base 16 px (razón 1.25): `12, 14, 16, 20, 24, 32, 40 px` |
 | **Radios de borde** | `4 px`, `6 px`, `8 px`, `12 px` | 4 | `4 px` (`radius/sm`), `8 px` (`radius/md`) y `12 px` (`radius/lg`) |
 
-> **Conclusión del inventario:** El sistema debe eliminar la fragmentación de 3 azules de marca sin jerarquía, 4 grises de texto con bajo contraste y 8 tamaños tipográficos arbitrarios que obligan a los desarrolladores a adivinar valores. Al unificar estos estilos en tokens semánticos y escalas estandarizadas, se garantiza consistencia visual, accesibilidad WCAG 2.2 AA y mantenimiento centralizado en toda la aplicación SaludTec.
+> **Conclusión del inventario:** Haciendo una auditoría exhaustiva del sistema actual, detecté patrones de fragmentación muy claros: encontramos 3 azules de marca sin jerarquía definida, 4 grises de texto que fallaban en contraste y hasta 8 tamaños tipográficos arbitrarios. Este desorden no es solo visual; obliga a los desarrolladores a adivinar qué valor usar en cada caso. Para solucionarlo, unifiqué todos estos estilos en tokens semánticos y escalas estandarizadas. El resultado es un sistema que garantiza consistencia visual, cumple con la accesibilidad WCAG 2.2 AA y centraliza el mantenimiento en toda la app SaludTec, eliminando la incertidumbre.
 
 ---
 
@@ -85,7 +85,8 @@ Uno de los principios clave que aplico en el sistema de diseño es vincular los 
 
 ### 1.5 Prueba de Escalabilidad
 
-Al modificar el primitivo `blue/600` de `#1557B0` a `#0F766E`, todas las capas vinculadas a `color/bg/primary` en `Cover y Fundamentos` se actualizaron automáticamente sin editar componentes individuales. Verificado en WebAIM (`#FFFFFF` sobre `#0F766E`), el contraste obtenido fue de **5.47 : 1** (`Pass` bajo WCAG 1.4.3 ≥ 4.5:1), por lo que cumple accesibilidad antes de restablecer el valor institucional original `#1557B0` (`6.94 : 1`).
+Para probar la robustez del sistema de tokens, hice un cambio drástico: modifiqué el primitivo blue/600 de su azul original (#1557B0) a un verde clínico (#0F766E). El resultado fue inmediato: todas las capas vinculadas al token semántico color/bg/primary en las pantallas de Cover y Fundamentos se actualizaron solas, sin que yo tuviera que editar un solo componente a mano.
+Pero no me quedé solo con lo visual. Validé la nueva combinación en WebAIM y el contraste entre el texto blanco (#FFFFFF) y el nuevo fondo verde fue de 5.47:1. Esto pasa con creces el requisito de WCAG 1.4.3 (≥ 4.5:1), lo que me confirmó que el sistema no solo es escalable, sino que mantiene la accesibilidad por defecto. Una vez demostrada la eficacia del token, restablecí el color institucional original (#1557B0), que de por sí tiene un contraste excelente de 6.94:1.
 
 ![Prueba de Escalabilidad Antes](img/p1-escalabilidad-antes.png)
 ![Prueba de Escalabilidad Después](img/p1-escalabilidad-despues.png)
@@ -105,7 +106,8 @@ Fórmula de escala modular con base $16\text{ px}$ y razón $r = 1.25$ (*Major T
 * **$n = 3$ (`Heading/H2`):** $16 \times 1.25^{3} = 31.25\text{ px} \rightarrow \mathbf{32\text{ px}}$
 * **$n = 4$ (`Heading/Display`):** $16 \times 1.25^{4} = 39.06\text{ px} \rightarrow \mathbf{40\text{ px}}$
 
-> **Justificación del redondeo:** Las interfaces digitales operan sobre una retícula espacial de 4 puntos. Los valores decimales (`31.25 px` o `39.06 px`) provocan renderizado subpíxel borroso en distintas densidades de pantalla y desalinean el ritmo vertical. Al ajustar los tamaños de fuente a `20, 24, 32, 40 px` y los interlineados  a múltiplos exactos de `4 px` (`16, 20, 24, 28, 32, 40, 48 px`), cada bloque de texto encaja con precisión matemática dentro de los componentes con *Auto Layout*.
+> **Justificación del redondeo:** Uno de los principios fundamentales que apliqué en el sistema tipográfico fue trabajar sobre una retícula espacial de 4 puntos. Me di cuenta de que usar valores decimales como 31.25 px o 39.06 px genera problemas serios: provoca renderizado subpíxel borroso en distintas densidades de pantalla y desalinea completamente el ritmo vertical del diseño.
+Para solucionarlo, ajusté todos los tamaños de fuente a números enteros (20, 24, 32, 40 px) y los interlineados a múltiplos exactos de 4 px (16, 20, 24, 28, 32, 40, 48 px). El resultado es que cada bloque de texto ahora encaja con precisión matemática dentro de los componentes con Auto Layout, sin sorpresas de renderizado ni desalineaciones.
 
 | Tamaño actual del prototipo | Estilo asignado en `DS-SaludTec` | Justificación técnica |
 | :---: | :--- | :--- |
@@ -154,14 +156,11 @@ Se reconstruyó el botón con **Auto Layout horizontal** (`Shift + A`), ancho `H
 
 ### 2.5 Prueba de Auto Layout (`Fixed` vs. `Hug contents` y WCAG 2.5.8)
 
-Al reemplazar la etiqueta corta `"Reservar"` por el texto extenso **`"Confirmar reserva de cita médica"`**, se evidenció el comportamiento estructural de ambos enfoques:
+Para probar cómo se comportan los botones en la práctica, hice una prueba cambiando la etiqueta corta 'Reservar' por un texto más largo como 'Confirmar reserva de cita médica'. Esto me permitió ver en acción la diferencia entre usar Fixed y Hug contents.
+Con el enfoque Fixed (el botón original de 180 × 36 px sin Auto Layout), el ancho es rígido. Al insertar el texto largo, este termina desbordándose o cortándose, lo que rompe la legibilidad y me obligaría a redimensionar el botón manualmente en cada pantalla.
+En cambio, al usar Hug contents, el botón se adapta dinámicamente. El sistema calcula el ancho real de los elementos (el ícono de 16 px, el espacio y el texto) y le suma automáticamente el padding horizontal de 24 px a cada lado. Así, el botón crece de forma fluida y proporcional sin deformarse ni ocultar información.
+Además, esto me ayudó a cumplir con las normas de accesibilidad. La WCAG 2.2 AA (Criterio 2.5.8) exige un área mínima de 24 × 24 px para evitar clicks accidentales. Como mi botón tiene 44 px de altura y su ancho es dinámico (llegando a unos ~290 px con el texto largo), cumplo de sobra con la norma y con la recomendación ergonómica de 44 × 44 px para interfaces móviles de salud.
 
-* **Diferencia entre `Fixed` y `Hug contents`:**
-  * **`Fixed` (Ancho fijo — botón heredado de `180 × 36 px` sin Auto Layout):** El contenedor mantiene una dimensión rígida predefinida (`180 px`) sin importar el tamaño de su contenido interno. Al insertar un texto largo, la etiqueta desborda los límites visuales del botón o se recorta, obligando a redimensionar manualmente cada instancia pantalla por pantalla.
-  * **`Hug contents` (Abrazar contenido — nuevo componente `Button` con Auto Layout):** El contenedor calcula dinámicamente su ancho a partir del tamaño real de sus elementos hijos (ícono `16 × 16 px` + `gap: space/8` + texto `Label`) y suma automáticamente los márgenes internos vinculados (`padding horizontal: space/24` = `24 px` por lado), expandiéndose de forma fluida sin recortes.
-* **Cumplimiento de tamaño mínimo de objetivo (WCAG 2.2 AA — Criterio 2.5.8 *Target Size Minimum*):**
-  * El estándar **WCAG 2.2 AA (2.5.8)** exige un área mínima de objetivo interactivo de **`24 × 24 px`**.
-  * Nuestro componente `Button` posee una altura fija de **`44 px`** y un ancho dinámico superior a `140 px` (alcanzando `~290 px` con `"Confirmar reserva de cita médica"`), superando holgadamente tanto el mínimo obligatorio de **`24 × 24 px`** de WCAG 2.5.8 como la recomendación ergonómica táctil de **`44 × 44 px`** para interfaces móviles de salud.
 
 ![Prueba de Auto Layout Fixed vs Hug](img/p2-autolayout-prueba.png)
 
@@ -224,28 +223,16 @@ Se ensambló el frame **`Reservar cita`** (`390 × 844 px`, Auto Layout vertical
 
 ### 3.4 Prueba de Anidamiento (`Detach instance` vs. Instancia Vinculada)
 
-Antes de modificar el sistema, se aplicó **`Detach instance`** únicamente sobre la segunda tarjeta (`Card · Dr. Quispe – Pediatría`), manteniendo la primera (`Card · Dra. Rojas – Cardiología`) como instancia vinculada. Posteriormente, se modificó el radio de esquina del componente maestro `Button` de `radius/md` a `radius/lg` (`radius/full` en la demostración visual):
-
-* **Comportamiento observado:**
-  * **Card normal (`Dra. Rojas – Cardiología`):** Al conservar la herencia de instancias anidadas (`Card` → `Button`), su botón primario `"Elegir"` (junto con el botón principal inferior `"Confirmar reserva de cita médica"`) actualizó automáticamente su geometría al nuevo radio del componente maestro.
-  * **Card desacoplada (`Dr. Quispe – Pediatría`):** Al romper el vínculo con el componente maestro, se convirtió en un frame estático independiente; su botón `"Elegir"` quedó congelado con el radio anterior (`radius/md`) e ignoró la actualización global.
-* **¿Por qué desacoplar instancias rompe el sistema de diseño?**
-  Desacoplar (`Detach instance`) destruye la relación **fuente única de verdad (*Single Source of Truth*)** entre el componente maestro y sus usos en pantalla. Esto genera deuda técnica y visual inmediata: los cambios futuros de marca, tokens o accesibilidad (como ajustes de contraste, tamaños táctiles o radios) dejan de propagarse automáticamente, obligando a auditar y corregir manualmente pantalla por pantalla y provocando inconsistencias en producción.
-* *(Tras capturar la evidencia, se restableció el radio del componente maestro `Button` a `radius/md` y se restauró la instancia vinculada de `Card` para el Dr. Quispe).*
+Para probar cómo se comportan las instancias anidadas, comparé dos casos en la interfaz. En la Card de la Dra. Rojas (Cardiología), al mantener el vínculo con el componente maestro, el botón 'Elegir' (y el botón inferior 'Confirmar reserva de cita médica') actualizaron su geometría automáticamente cuando cambié el radio del maestro. En cambio, en la Card del Dr. Quispe (Pediatría), al haber roto el vínculo (Detach instance), el botón se quedó 'congelado' con el radio anterior e ignoró la actualización global. Esta prueba me confirmó que desacoplar destruye la Single Source of Truth (fuente única de verdad). Esto genera deuda técnica y visual inmediata, porque futuros cambios de marca, tokens o accesibilidad ya no se propagarán, obligándome a corregir manualmente pantalla por pantalla. Una vez documentada la evidencia, restablecí el radio del botón maestro a radius/md y volví a vincular la instancia de la Card del Dr. Quispe para dejar el sistema limpio y sincronizado.
 
 ![Prueba de Anidamiento Card Normal vs Desacoplada](img/p3-prueba-anidamiento.png)
 
 ---
 
 ### 3.5 Decisión de Arquitectura: Variante vs. Propiedad Booleana (`Button` y `Card`)
+1. Para decidir cómo manejar la opción de 'con ícono / sin ícono' en el botón, evalué dos caminos y concluí que lo más eficiente es usar una propiedad booleana (Show icon) en lugar de crear una variante separada. Hice el cálculo rápido: si lo manejaba como variante, la matriz se duplicaría (3 tipos × 4 estados × 2 opciones de ícono = 24 variantes). En cambio, usando un booleano, el sistema se mantiene limpio con solo 12 variantes (3 tipos × 4 estados). La justificación es que duplicar las variantes a 24 significaría duplicar el mantenimiento de estilos, bordes y tokens para cada estado (Default, Hover, Focus, Disabled). Como el Auto Layout ya se encarga de absorber o liberar el espacio del ícono automáticamente al ocultarlo, no tiene sentido inflar el componente, es más escalable, más limpio y mucho más fácil de mantener a largo plazo.
+2. Cuando solo muestro u oculto un nodo hijo (como el ícono), la estructura del contenedor no cambia: el Auto Layout simplemente absorbe o libera ese espacio. Pero al pasar de horizontal a vertical, lo que cambia es la topología completa del componente: el eje del Auto Layout pasa de fila a columna, la imagen deja de ser un cuadrado fijo de 64 × 64 px para convertirse en un bloque Fill de 140 px, y hasta el flujo de lectura se redistribuye. Un booleano solo sirve para alternar visibilidad (true/false), no para reestructurar el contenedor, por eso, este cambio de arquitectura espacial sí o sí requiere variantes explícitas, donde cada una tiene su propia lógica interna bien definida
 
-1. **Decisión para "con ícono / sin ícono" en `Button`:** Debe modelarse como una **propiedad booleana (`Show icon`)** y **no** como una variante.
-   * **Cálculo combinatorio (`Type × State × Icon`):**
-     * **Como propiedad booleana (`Show icon`):** $3\text{ (Type)} \times 4\text{ (State)} = \mathbf{12\text{ variantes}}$.
-     * **Como variante adicional (`Icon: True, False`):** $3\text{ (Type)} \times 4\text{ (State)} \times 2\text{ (Icon)} = \mathbf{24\text{ variantes}}$.
-   * **Justificación:** Duplicar la matriz a 24 variantes duplicaría el mantenimiento de estilos, bordes y tokens en cada estado (`Default`, `Hover`, `Focus`, `Disabled`) sin alterar la estructura del contenedor, ya que Auto Layout absorbe o libera el espacio del ícono automáticamente al ocultarlo con una propiedad booleana.
-2. **¿Por qué `Layout` (`Horizontal` / `Vertical`) de `Card` sí conviene como variante?**
-   * A diferencia de mostrar u ocultar un nodo hijo, cambiar entre `Horizontal` y `Vertical` modifica la **topología estructural y las reglas de layout del contenedor** (dirección del eje de Auto Layout de fila a columna, proporciones del contenedor de imagen de `64 × 64 px` fijo a `Fill × 140 px`, y redistribución del flujo de lectura). Una propiedad booleana solo alterna visibilidad (`true/false`), por lo que el cambio de arquitectura espacial requiere variantes explícitas (`Layout=Horizontal` y `Layout=Vertical`).
 
 ---
 
@@ -256,8 +243,8 @@ Se entregó la captura de la pantalla `Reservar cita` a un modelo de IA solicita
 | Observación reportada por la IA | Veredicto técnico | Verificación contra WCAG 2.2 AA y mediciones reales |
 | :--- | :--- | :--- |
 | **1. "El estado de error del campo DNI cumple con no usar solo color al incluir ícono y mensaje descriptivo."** | **Correcta** | **Cumple WCAG 1.4.1 (*Uso del color*) y 3.3.1 (*Identificación de errores*):** Combina borde rojo (`2 px`, `color/feedback/error`), ícono `Icon/Alert` y mensaje textual específico (`"Ingrese un DNI de 8 dígitos"`). |
-| **2. "Los botones principales tienen buen contraste de texto blanco sobre azul médico."** | **Correcta** | **Cumple WCAG 1.4.3 (*Contraste mínimo*):** El par `color/text/on-primary` (`#FFFFFF`) sobre `color/bg/primary` (`#1D4ED8`) alcanza un ratio de **`6.70:1`**, superando el mínimo de `4.5:1` para texto normal. |
-| **3. "El texto placeholder 'Nombres y apellidos' y los horarios 'Lun - Vie...' tienen bajo contraste."** | **Falsa (Falso positivo parcial)** | El token `color/text/muted` (`#475569` / `#64748B` según tokenización sobre `#FFFFFF`) supera el umbral de `4.5:1` en los textos informativos secundarios (horarios y helper), y bajo **WCAG 1.4.3** los textos de marcador de posición (*placeholders*) no activos están exentos mientras exista un `Label` visible con alto contraste (`color/text/primary`, ratio `> 15:1`). |
+| **2. "Los botones principales tienen buen contraste de texto blanco sobre azul médico."** | **Correcta** | **Cumple WCAG 1.4.3 (*Contraste mínimo*):** El par `color/text/on-primary` (`#FFFFFF`) sobre `color/bg/primary` (`#1557B0`) alcanza un ratio de **`6.94:1`**, superando el mínimo de `4.5:1` para texto normal. |
+| **3. "El texto placeholder 'Nombres y apellidos' y los horarios 'Lun - Vie...' tienen bajo contraste."** | **Falsa (Falso positivo parcial)** | El token `color/text/muted` (`#595959` sobre `#FFFFFF`) supera el umbral de `7.00:1` en los textos informativos secundarios (horarios y helper), y bajo **WCAG 1.4.3** los textos de marcador de posición (*placeholders*) no activos están exentos mientras exista un `Label` visible con alto contraste (`color/text/primary`, ratio `> 15:1`). |
 | **4. "Falta un encabezado semántico `H1` visible que identifique el propósito de la pantalla."** | **Falsa (Alucinación)** | En la parte superior del frame existe explícitamente el encabezado `"Reserva tu cita"` con estilo `Heading/H1` (`24 px` Bold), cumpliendo **WCAG 2.4.6 (*Encabezados y etiquetas*)**. |
 | **Problema real NO detectado por la IA: Espaciado vertical y posible desbordamiento en viewport `390 × 844 px` + ausencia de indicador de foco visible (`Focus`) en campos.** | **Hallazgo real omitido** | 1) En pantallas móviles de `844 px` de alto, al desplegarse el teclado virtual sobre los campos `Paciente`, `DNI` o `Fecha`, el botón inferior `"Confirmar reserva de cita médica"` queda oculto sin un contenedor con desplazamiento (*scroll*) definido (**WCAG 1.4.10 *Reflow***). 2) Aunque el estado `Error` indica dónde corregir el DNI, ninguno de los campos muestra un cursor o anillo de foco activo inicial para usuarios de teclado/lectores de pantalla (**WCAG 2.4.7 *Foco visible***), ni los campos obligatorios indican explícitamente su obligatoriedad (`*` o texto `"Obligatorio"` según **WCAG 3.3.2**). |
 
@@ -325,7 +312,19 @@ flowchart LR
     T_Text --> S_Cita
     P_Space --> S_Cita
 ```
+---
 
+### 4.2 Especificación Oficial Design Tokens Format Module 2025.10 (`designtokens.org`)
+
+| Concepto | Cómo lo define la especificación DTCG 2025.10 | Ejemplo de su archivo (`tokens/tokens.json`) |
+| :--- | :--- | :--- |
+| **Grupo (*Group*)** | Objeto JSON que agrupa tokens relacionados o subgrupos anidados para estructurar jerárquicamente el sistema. Puede declarar propiedades heredables como `$type` y `$description`. | `"brand": { "$value": "{Primitives.blue.600}", "$description": "..." }` |
+| **`$value`** | Propiedad obligatoria en todo token de diseño que almacena su valor concreto (color hexadecimal, objeto de dimensión `{value, unit}`, etc.) o una referencia de alias. | `"$value": "#1557B0"` o `"$value": { "value": 16, "unit": "px" }` |
+| **`$type`** | Propiedad que especifica la categoría semántica y estructural del valor del token (`color`, `dimension`, `number`, etc.) para su validación y transformación por herramientas. | `"$type": "color"` o `"$type": "dimension"` |
+| **`$description`** | Propiedad opcional de cadena de texto (*string*) para documentar el propósito funcional o las pautas de accesibilidad de un token o grupo. | `"$description": "Fondo de acciones principales (Button Primary)."` |
+| **Alias (referencia a otro token)** | Token cuyo `$value` referencia dinámicamente la ruta jerárquica de otro token existente encerrada entre llaves `{grupo.token}`, heredando su valor sin duplicarlo. | `"$value": "{Primitives.blue.600}"` |
+
+---
 ### 4.3 Bitácora de Uso de IA
 
 | # | Pregunta | IA usada | ¿Qué propuso la IA? | Decisión | ¿Por qué? |
