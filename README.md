@@ -325,3 +325,33 @@ flowchart LR
     T_Text --> S_Cita
     P_Space --> S_Cita
 ```
+
+### 4.3 Bitácora de Uso de IA
+
+| # | Pregunta | IA usada | ¿Qué propuso la IA? | Decisión | ¿Por qué? |
+| - | -------- | -------- | ------------------- | :------: | --------- |
+| 1 | P1 | Gemini | Propuso usar `neutral/400` (`#94A3B8`) sobre fondo blanco `#FFFFFF` para los horarios secundarios y textos de apoyo. | Rechazó | Se verificó el par `#94A3B8` sobre `#FFFFFF` en **WebAIM Contrast Checker**, obteniendo `2.56:1` (incumple WCAG 2.2 AA). Se sustituyó por `neutral/600` (`#595959`), logrando un ratio real de `7.00:1`. |
+| 2 | P1 | Gemini | Sugirió dividir las variables en `Primitives` (valores hexadecimales puros) y `Tokens` semánticos referenciados mediante alias por rol de interfaz. | Aceptó | Se comprobó en el **panel Variables de Figma** y en la **especificación oficial DTCG 2025.10 (`designtokens.org`)** que el aliasing permite mantener una única fuente de verdad sin duplicar valores. |
+| 3 | P2 | Gemini | Planteó modelar el ícono opcional de `Button` multiplicando las variantes (`Type × State × Icon` = 24 variantes en el Component Set). | Corrigió | Se verificó en el **panel de propiedades de Figma** que configurar `Show icon` como propiedad booleana mantiene el flujo de Auto Layout y reduce la matriz de `24` a `12` variantes. |
+| 4 | P2 | Gemini | Recomendó configurar `Button` con Auto Layout horizontal, `Hug contents`, padding `12 px / 24 px` y altura mínima de `44 px`. | Aceptó | Se comprobó en el **panel de diseño de Figma** (altura computada de `44 px`) y contra **WCAG 2.2 Criterio 2.5.8 (*Target Size Minimum*)**, asegurando área táctil mínima en dispositivos móviles. |
+| 5 | P3 | Gemini | Al auditar la captura de `Reservar cita`, afirmó que faltaba un encabezado `H1` visible y que los horarios tenían bajo contraste. | Rechazó | Se inspeccionó el **árbol de capas de Figma**, confirmando la existencia de `Heading/H1` (`"Reserva tu cita"`, `32 px` Bold) y verificando en **WebAIM** que `color/text/muted` (`#595959`) alcanza `7.00:1`. |
+| 6 | P3 | Agente Figma + Gemini | Generó la estructura inicial de `Reservar cita`, dejando el fondo del frame raíz (`390 × 844 px`) con valor hexadecimal `#FFFFFF` suelto. | Corrigió | Al revisar **Selection colors en Figma**, se identificó el `#FFFFFF` sin variable y se vinculó al token semántico `color/bg/canvas`, dejando `0` colores sin token. |
+
+---
+
+## 5. Checklist de Verificación del Laboratorio (8 Criterios)
+
+- [x] **1. Colecciones de variables configuradas:** `Primitives`, `Tokens`, `Spacing` y `Radius` creadas en Figma con enlaces semánticos por alias (sin colores hexadecimales sueltos).
+- [x] **2. Contraste accesible WCAG 2.2 AA verificado:** Todos los pares texto/fondo y borde/fondo validados en WebAIM Contrast Checker (`≥ 4.5:1` en texto y `≥ 3.0:1` en bordes).
+- [x] **3. Escala tipográfica y elevación definidas:** 8 estilos de texto (`Heading/Display` a `Caption`) y estilo de sombra (`Elevation/1`) documentados en `Cover y Fundamentos`.
+- [x] **4. Component Set `Button` completo:** 12 variantes (`Type × State`), propiedad booleana `Show icon`, Auto Layout y altura táctil mínima de `44 px` (WCAG 2.5.8).
+- [x] **5. Component Sets `Input` y `Card` completos:** `Input` con 5 estados (`Error` accesible según WCAG 1.4.1) y 5 propiedades; `Card` con 2 layouts (`Horizontal`, `Vertical`), booleanos y botones anidados como instancias reales.
+- [x] **6. Pantalla `Reservar cita` y prueba de anidamiento validadas:** Pantalla móvil `390 × 844 px` auditada con `Selection colors` (0 HEX sueltos) y prueba comparativa `Detach instance` documentada.
+- [x] **7. Exportación DTCG 2025.10 válida:** Archivo [`tokens/tokens.json`](tokens/tokens.json) estructurado conforme a `designtokens.org` (2025.10) preservando referencias `{alias}`.
+- [x] **8. Documentación y repositorio GitHub completos:** Páginas `Cover y Fundamentos` (con miniatura activa) y `Componentes` documentadas en Figma, `README.md` con badges, tabla de contenidos, capturas, diagrama Mermaid, bitácora de IA (6 entradas), checklist (8 criterios) y conclusión (+150 palabras), respaldado por ≥ 6 commits progresivos.
+
+---
+
+## 6. Conclusión
+
+Durante la construcción de DS-SaludTec, tomé todas las decisiones estructurales con criterio técnico propio, validando empíricamente cada paso más allá de lo que me sugería la IA. En la capa de fundamentos, decidí separar estrictamente los valores crudos (Primitives) de los roles funcionales (Tokens con alias), lo que me garantiza escalabilidad y mantenimiento centralizado. También ajusté los tonos neutros y de estado después de comprobar los ratios reales en WebAIM Contrast Checker, no por intuición. En la arquitectura de componentes, opté por configurar los contenedores internos con Hug contents y los controles de formulario con Fill container dentro del lienzo móvil de 390 px, evitando así cualquier desbordamiento horizontal. Para el Button y la Card, decidí modelar Show icon y Show image / Show actions como propiedades booleanas, evitando la explosión combinatoria de variantes. Las variantes las reservé únicamente para cambios estructurales reales, como el Layout (Horizontal vs. Vertical), además, mantuve todas las instancias anidadas sin desacoplarlas y me aseguré de que el estado Error del Input comunicara la falla con ícono y texto explícito, cumpliendo con WCAG 1.4.1. Al auditar las respuestas de la IA, detecté varios errores concretos: me propuso un gris con contraste insuficiente (2.56:1), sugirió duplicar innecesariamente las variantes del Button a 24, alucinó que faltaba el encabezado H1 en una revisión visual, y dejó un color hexadecimal sin vincular al generar la pantalla. Todos estos fallos los corregí contrastando contra WebAIM, el panel Selection colors de Figma y la especificación oficial DTCG 2025.10. En resumen, la IA me sirvió muchísimo para acelerar la estructuración de tablas comparativas, generar prompts de ensamblaje y transformar el JSON exportado al esquema DTCG 2025.10. Pero quedó clarísimo que no es confiable para validar contrastes reales, geometría computada ni auditorías visuales sin verificación humana directa en Figma.
