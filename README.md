@@ -1,8 +1,29 @@
-# DS-SaludTec — Sistema de Diseño 
+# DS-SaludTec — Sistema de Diseño Móvil
 
-Sistema de diseño accesible (WCAG 2.2 AA) y escalable construido en Figma con Design Tokens (DTCG 2025.10) y componentes atómicos para la aplicación de reserva de citas médicas SaludTec.
+![Figma](https://img.shields.io/badge/Figma-Design%20System-F24E1E?style=for-the-badge)
+![WCAG 2.2 AA](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-1557B0?style=for-the-badge)
+![Design Tokens](https://img.shields.io/badge/DTCG%20Spec-2025.10-2E7D32?style=for-the-badge)
+![Estado](https://img.shields.io/badge/Estado-Completado-0F438C?style=for-the-badge)
 
-## Pregunta 1: Fundamentos visuales – Paleta de color y design tokens
+Sistema de diseño atómico accesible para aplicaciones móviles de salud (**SaludTec**), construido en Figma con variables semánticas (`Primitives`, `Tokens`, `Spacing`, `Radius`), escala tipográfica modular, componentes maestros con Auto Layout (`Button`, `Input`, `Card`), validación de accesibilidad bajo **WCAG 2.2 AA** y exportación estructurada bajo el estándar oficial **Design Tokens Format Module 2025.10**.
+
+* **Archivo maestro en Figma (modo lectura):** [Abrir DS-Moso-Eval03 en Figma](https://www.figma.com/design/bVs5rOR8iLD1VbCfKtAPhY/DS-Moso-Eval03?node-id=3-2&t=MmuRwVP98nP4dJa3-1)
+* **Archivo de tokens DTCG 2025.10:** [`tokens/tokens.json`](tokens/tokens.json)
+
+---
+
+## Tabla de Contenidos
+
+1. [Pregunta 1: Fundamentos, Tokens y Contraste WCAG 2.2 AA](#1-pregunta-1-fundamentos-visuales--paleta-de-color-y-design-tokens)
+2. [Pregunta 2: Componente Maestro `Button` y Auto Layout](#2-pregunta-2-tipografía-espaciado-y-componente-button)
+3. [Pregunta 3: Componentes `Input` y `Card`, y Pantalla `Reservar cita`](#3-pregunta-3-componentes-input-y-card-y-pantalla-de-prueba-reservar-cita)
+4. [Pregunta 4: Arquitectura del Sistema (Mermaid), Especificación DTCG 2025.10, Bitácora de IA y Conclusión](#4-pregunta-4-arquitectura-del-sistema-mermaid-especificación-dtcg-202510-bitácora-de-ia-y-conclusión)
+5. [Checklist de Verificación del Laboratorio (8 Criterios)](#5-checklist-de-verificación-del-laboratorio-8-criterios)
+6. [Conclusión](#6-conclusión)
+
+---
+
+## 1. Pregunta 1: Fundamentos visuales – Paleta de color y design tokens
 
 ### 1.1 Inventario de interfaz y propuesta de unificación
 
@@ -70,7 +91,7 @@ Al modificar el primitivo `blue/600` de `#1557B0` a `#0F766E`, todas las capas v
 ![Prueba de Escalabilidad Después](img/p1-escalabilidad-despues.png)
 
 
-## Pregunta 2: Tipografía, Espaciado y Componente Button
+## 2. Pregunta 2: Tipografía, Espaciado y Componente Button
 
 ### 2.1 Escala Modular Tipográfica y Mapeo de Tamaños
 
@@ -156,3 +177,151 @@ Al solicitar a un modelo de IA los pasos para construir un *Component Set* con p
 | **2. "Ve al menú `Assets > Variants > Add Property` en la barra superior"** | **Menú inexistente:** La pestaña `Assets` del panel izquierdo sirve únicamente para buscar e insertar instancias de componentes ya creados, no para editar propiedades. | Con el *Component Set* `Button` seleccionado, se usó el botón **`+`** de la sección **Properties** en el **panel derecho (Design)**. |
 | **3. "Para vincular la etiqueta del botón, abre `Text > Variables > Create String Property`"** | **Ruta y concepto erróneos:** Las *Local Variables* gestionan tokens globales del sistema, mientras que el contenido editable por instancia se configura como **Component Property**. | Se seleccionó el nodo de texto dentro de las variantes, se fue al bloque **Content** del panel derecho, se pulsó el ícono **Apply text property** y se creó la propiedad **`Label`**. |
 | **4. "Activa el anillo de foco en `Effects > Focus Ring`"** | **Función inexistente:** El panel `Effects` de Figma solo ofrece *Drop shadow*, *Inner shadow*, *Layer blur* y *Background blur*; no existe un efecto nativo llamado `Focus Ring`. | Se construyó el indicador de foco mediante un **Outside Stroke de `2 px`** vinculado al token semántico **`color/border/focus`** (**WCAG 2.4.7**). |
+
+## 3. Pregunta 3: Componentes `Input` y `Card`, y Pantalla de Prueba (`Reservar cita`)
+
+### 3.1 Componente Maestro `Input` (5 Estados y 5 Propiedades)
+
+Se construyó el componente `Input` con **Auto Layout vertical** (ancho fijo `342 px` para ajustarse a contenedores móviles de `390 px` con padding lateral de `24 px`, `gap: space/4`), compuesto por tres bloques: `Label`, caja interactiva `Field` (altura fija `44 px` cumpliendo **WCAG 2.5.8**, relleno `color/bg/surface`, radio `radius/md`) y fila inferior `Helper` (`gap: space/4`).
+
+* **Variantes (`State`):** `Default`, `Focus`, `Filled`, `Error` y `Disabled`.
+* **Propiedades configuradas:** `Label` (*Text*), `Placeholder` (*Text*), `Helper` (*Text*), `Show helper` (*Boolean*) y `Show icon` (*Boolean*).
+* **Accesibilidad en estado `Error` (WCAG 2.2 AA — Criterio 1.4.1 *Uso del color*):** El estado de error no depende exclusivamente del borde rojo (`2 px`, `color/feedback/error`), sino que incorpora redundancia visual y textual mediante el ícono `Icon/Alert` (`16 × 16 px`) y el mensaje explícito `"Ingrese un DNI de 8 dígitos"` en `color/feedback/error`.
+
+![Componente Maestro Input 5 Estados y Propiedades](img/p3-input-variantes.png)
+
+---
+
+### 3.2 Componente Maestro `Card` (2 Variantes de `Layout` y Propiedades Booleanas)
+
+Se construyó el componente `Card` con fondo `color/bg/surface`, esquinas `radius/lg`, sombra `Elevation/1` y padding `space/16`. El bloque de acciones (`Actions`) reutiliza **instancias anidadas reales** del componente maestro `Button` (`Type=Primary` para `"Elegir"` y `Type=Ghost` para `"Ver perfil"`).
+
+* **Variantes (`Layout`):** `Horizontal` (contenedor de imagen fijo de `64 × 64 px` a la izquierda y contenido a la derecha) y `Vertical` (imagen superior `Fill × 140 px` y contenido apilado debajo).
+* **Propiedades booleanas configuradas:** `Show image` (controla la visibilidad del contenedor de imagen/ícono médico) y `Show actions` (controla la visibilidad del contenedor de botones `Actions`).
+
+![Componente Maestro Card 2 Layouts y Propiedades](img/p3-card-variantes.png)
+
+---
+
+### 3.3 Pantalla `Reservar cita` y Auditoría de Tokens (`Selection colors`)
+
+Se ensambló el frame **`Reservar cita`** (`390 × 844 px`, Auto Layout vertical, `padding: space/24`, `gap: space/16`, fondo `color/bg/canvas`) utilizando únicamente instancias vinculadas del sistema, estilos tipográficos y variables semánticas. Al inspeccionar **Selection colors**, se verificó la ausencia total de valores hexadecimales sueltos (`0` colores sin token).
+
+| Elemento (Capa) | Componente / Variante usada | Tokens aplicados (Variables y Estilos) |
+| :--- | :--- | :--- |
+| **Frame `Reservar cita`** | Frame raíz (`390 × 844 px`, Auto Layout vertical) | Fondo: `color/bg/canvas` · Padding: `space/24` · Gap: `space/16` |
+| **`Heading/H1`** | Estilo tipográfico `Heading/H1` (`"Reserva tu cita"`) | Texto: `color/text/primary` · Tipografía: `Heading/H1` (`24/32 px`) |
+| **`Input` (Paciente)** | `Input` (`State=Default`, `Show helper=False`, `Show icon=False`) | Fondo caja: `color/bg/surface` · Borde: `color/border/default` · Label: `color/text/primary` (`Body/Small`) · Placeholder: `color/text/muted` (`Body/Base`) · Radio: `radius/md` · Gap: `space/4` |
+| **`Input` (DNI)** | `Input` (`State=Error`, `Show helper=True`, `Show icon=False`) | Fondo caja: `color/bg/surface` · Borde, ícono `Icon/Alert` y texto helper: `color/feedback/error` · Texto ingresado: `color/text/primary` · Radio: `radius/md` |
+| **`Input` (Fecha)** | `Input` (`State=Default`, `Show helper=False`, `Show icon=True`) | Fondo caja: `color/bg/surface` · Borde: `color/border/default` · Ícono `Icon/Calendar` y placeholder: `color/text/muted` · Radio: `radius/md` |
+| **`Card / Horizontal` (Dra. Rojas)** | `Card` (`Layout=Horizontal`, `Show image=True`, `Show actions=True`) + instancias `Button` (`Primary` y `Ghost`) | Fondo tarjeta: `color/bg/surface` · Radio: `radius/lg` · Sombra: `Elevation/1` · Contenedor ícono: `color/bg/subtle` · Ícono y botón Ghost: `color/text/brand` · Botón Primary: `color/bg/primary` y `color/text/on-primary` |
+| **`Card / Horizontal` (Dr. Quispe)** | `Card` (`Layout=Horizontal`, `Show image=True`, `Show actions=True`) + instancias `Button` (`Primary` y `Ghost`) | Fondo tarjeta: `color/bg/surface` · Radio: `radius/lg` · Sombra: `Elevation/1` · Contenedor ícono: `color/bg/subtle` · Ícono y botón Ghost: `color/text/brand` · Botón Primary: `color/bg/primary` y `color/text/on-primary` |
+| **`Button / Primary` (CTA Final)** | `Button` (`Type=Primary`, `State=Default`, `Show icon=False`, ancho `Fill`) | Fondo: `color/bg/primary` · Texto: `color/text/on-primary` · Radio: `radius/md` · Padding: `space/24` (H) / `space/12` (V) |
+
+![Verificación de Selection Colors en Pantalla Reservar cita](img/p3-selection-colors.png)
+
+---
+
+### 3.4 Prueba de Anidamiento (`Detach instance` vs. Instancia Vinculada)
+
+Antes de modificar el sistema, se aplicó **`Detach instance`** únicamente sobre la segunda tarjeta (`Card · Dr. Quispe – Pediatría`), manteniendo la primera (`Card · Dra. Rojas – Cardiología`) como instancia vinculada. Posteriormente, se modificó el radio de esquina del componente maestro `Button` de `radius/md` a `radius/lg` (`radius/full` en la demostración visual):
+
+* **Comportamiento observado:**
+  * **Card normal (`Dra. Rojas – Cardiología`):** Al conservar la herencia de instancias anidadas (`Card` → `Button`), su botón primario `"Elegir"` (junto con el botón principal inferior `"Confirmar reserva de cita médica"`) actualizó automáticamente su geometría al nuevo radio del componente maestro.
+  * **Card desacoplada (`Dr. Quispe – Pediatría`):** Al romper el vínculo con el componente maestro, se convirtió en un frame estático independiente; su botón `"Elegir"` quedó congelado con el radio anterior (`radius/md`) e ignoró la actualización global.
+* **¿Por qué desacoplar instancias rompe el sistema de diseño?**
+  Desacoplar (`Detach instance`) destruye la relación **fuente única de verdad (*Single Source of Truth*)** entre el componente maestro y sus usos en pantalla. Esto genera deuda técnica y visual inmediata: los cambios futuros de marca, tokens o accesibilidad (como ajustes de contraste, tamaños táctiles o radios) dejan de propagarse automáticamente, obligando a auditar y corregir manualmente pantalla por pantalla y provocando inconsistencias en producción.
+* *(Tras capturar la evidencia, se restableció el radio del componente maestro `Button` a `radius/md` y se restauró la instancia vinculada de `Card` para el Dr. Quispe).*
+
+![Prueba de Anidamiento Card Normal vs Desacoplada](img/p3-prueba-anidamiento.png)
+
+---
+
+### 3.5 Decisión de Arquitectura: Variante vs. Propiedad Booleana (`Button` y `Card`)
+
+1. **Decisión para "con ícono / sin ícono" en `Button`:** Debe modelarse como una **propiedad booleana (`Show icon`)** y **no** como una variante.
+   * **Cálculo combinatorio (`Type × State × Icon`):**
+     * **Como propiedad booleana (`Show icon`):** $3\text{ (Type)} \times 4\text{ (State)} = \mathbf{12\text{ variantes}}$.
+     * **Como variante adicional (`Icon: True, False`):** $3\text{ (Type)} \times 4\text{ (State)} \times 2\text{ (Icon)} = \mathbf{24\text{ variantes}}$.
+   * **Justificación:** Duplicar la matriz a 24 variantes duplicaría el mantenimiento de estilos, bordes y tokens en cada estado (`Default`, `Hover`, `Focus`, `Disabled`) sin alterar la estructura del contenedor, ya que Auto Layout absorbe o libera el espacio del ícono automáticamente al ocultarlo con una propiedad booleana.
+2. **¿Por qué `Layout` (`Horizontal` / `Vertical`) de `Card` sí conviene como variante?**
+   * A diferencia de mostrar u ocultar un nodo hijo, cambiar entre `Horizontal` y `Vertical` modifica la **topología estructural y las reglas de layout del contenedor** (dirección del eje de Auto Layout de fila a columna, proporciones del contenedor de imagen de `64 × 64 px` fijo a `Fill × 140 px`, y redistribución del flujo de lectura). Una propiedad booleana solo alterna visibilidad (`true/false`), por lo que el cambio de arquitectura espacial requiere variantes explícitas (`Layout=Horizontal` y `Layout=Vertical`).
+
+---
+
+### 3.6 Auditoría de Accesibilidad con IA y Verificación contra WCAG 2.2 AA
+
+Se entregó la captura de la pantalla `Reservar cita` a un modelo de IA solicitando una auditoría de accesibilidad bajo **WCAG 2.2 AA**, contrastando cada observación con mediciones reales en Figma:
+
+| Observación reportada por la IA | Veredicto técnico | Verificación contra WCAG 2.2 AA y mediciones reales |
+| :--- | :--- | :--- |
+| **1. "El estado de error del campo DNI cumple con no usar solo color al incluir ícono y mensaje descriptivo."** | **Correcta** | **Cumple WCAG 1.4.1 (*Uso del color*) y 3.3.1 (*Identificación de errores*):** Combina borde rojo (`2 px`, `color/feedback/error`), ícono `Icon/Alert` y mensaje textual específico (`"Ingrese un DNI de 8 dígitos"`). |
+| **2. "Los botones principales tienen buen contraste de texto blanco sobre azul médico."** | **Correcta** | **Cumple WCAG 1.4.3 (*Contraste mínimo*):** El par `color/text/on-primary` (`#FFFFFF`) sobre `color/bg/primary` (`#1D4ED8`) alcanza un ratio de **`6.70:1`**, superando el mínimo de `4.5:1` para texto normal. |
+| **3. "El texto placeholder 'Nombres y apellidos' y los horarios 'Lun - Vie...' tienen bajo contraste."** | **Falsa (Falso positivo parcial)** | El token `color/text/muted` (`#475569` / `#64748B` según tokenización sobre `#FFFFFF`) supera el umbral de `4.5:1` en los textos informativos secundarios (horarios y helper), y bajo **WCAG 1.4.3** los textos de marcador de posición (*placeholders*) no activos están exentos mientras exista un `Label` visible con alto contraste (`color/text/primary`, ratio `> 15:1`). |
+| **4. "Falta un encabezado semántico `H1` visible que identifique el propósito de la pantalla."** | **Falsa (Alucinación)** | En la parte superior del frame existe explícitamente el encabezado `"Reserva tu cita"` con estilo `Heading/H1` (`24 px` Bold), cumpliendo **WCAG 2.4.6 (*Encabezados y etiquetas*)**. |
+| **Problema real NO detectado por la IA: Espaciado vertical y posible desbordamiento en viewport `390 × 844 px` + ausencia de indicador de foco visible (`Focus`) en campos.** | **Hallazgo real omitido** | 1) En pantallas móviles de `844 px` de alto, al desplegarse el teclado virtual sobre los campos `Paciente`, `DNI` o `Fecha`, el botón inferior `"Confirmar reserva de cita médica"` queda oculto sin un contenedor con desplazamiento (*scroll*) definido (**WCAG 1.4.10 *Reflow***). 2) Aunque el estado `Error` indica dónde corregir el DNI, ninguno de los campos muestra un cursor o anillo de foco activo inicial para usuarios de teclado/lectores de pantalla (**WCAG 2.4.7 *Foco visible***), ni los campos obligatorios indican explícitamente su obligatoriedad (`*` o texto `"Obligatorio"` según **WCAG 3.3.2**). |
+
+
+---
+
+## 4. Pregunta 4: Arquitectura del Sistema (Mermaid), Especificación DTCG 2025.10, Bitácora de IA y Conclusión
+
+### 4.1 Jerarquía del Sistema de Diseño (`Mermaid flowchart LR`)
+
+```mermaid
+flowchart LR
+    subgraph Primitivos["1. Colecciones Primitivas"]
+        P_Color["Primitives<br/>(blue, neutral, red, green)"]
+        P_Space["Spacing<br/>(space/4 .. space/48)"]
+        P_Radius["Radius<br/>(radius/sm, md, lg)"]
+    end
+
+    subgraph Semanticos["2. Tokens Semánticos (Alias)"]
+        T_Bg["color/bg/*"]
+        T_Text["color/text/*"]
+        T_Border["color/border/*"]
+        T_Feed["color/feedback/*"]
+    end
+
+    subgraph Componentes["3. Biblioteca de Componentes"]
+        C_Btn["Button<br/>(12 variantes + Show icon)"]
+        C_Input["Input<br/>(5 estados + 5 props)"]
+        C_Card["Card<br/>(Horizontal / Vertical)"]
+    end
+
+    subgraph Pantalla["4. Pantalla de Producto"]
+        S_Cita["Reservar cita<br/>(390 x 844 px · WCAG 2.2 AA)"]
+    end
+
+    P_Color -->|alias| T_Bg
+    P_Color -->|alias| T_Text
+    P_Color -->|alias| T_Border
+    P_Color -->|alias| T_Feed
+
+    T_Bg --> C_Btn
+    T_Text --> C_Btn
+    T_Border --> C_Btn
+    P_Space --> C_Btn
+    P_Radius --> C_Btn
+
+    T_Bg --> C_Input
+    T_Text --> C_Input
+    T_Border --> C_Input
+    T_Feed --> C_Input
+    P_Space --> C_Input
+    P_Radius --> C_Input
+
+    T_Bg --> C_Card
+    T_Text --> C_Card
+    P_Space --> C_Card
+    P_Radius --> C_Card
+
+    C_Btn -->|instancia anidada| C_Card
+
+    C_Input --> S_Cita
+    C_Card --> S_Cita
+    C_Btn --> S_Cita
+    T_Bg --> S_Cita
+    T_Text --> S_Cita
+    P_Space --> S_Cita
+```
